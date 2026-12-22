@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.middleware import OpenDbSessionMiddleware
 from src.api.routers.health import router as health_router
 from src.api.routers.login import router as login_router
 from src.api.routers.me import router as me_router
@@ -20,6 +21,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(OpenDbSessionMiddleware)
 
 
 api_router = APIRouter(prefix="/api")

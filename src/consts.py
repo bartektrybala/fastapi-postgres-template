@@ -6,4 +6,5 @@ WIRE_MODULES = [
     "src.api.routers.register",
     "src.api.routers.login",
     "src.api.routers.health",
+    "src.api.middleware",
 ]
