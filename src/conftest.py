@@ -20,6 +20,7 @@ from src.domain import models
 from src.infrastructure.sqlalchemy.connection import custom_mapper_registry
 from src.main import app
 from src.tests.factories import BaseSQLAlchemyFactory, UserFactory
+from src.tests.fake_service import IdlePasswordService
 
 
 @pytest.fixture
@@ -104,6 +105,8 @@ def wire_container() -> t.Generator[None]:
 
 @pytest.fixture
 def container() -> t.Generator[Container]:
+    container_obj.password_service.override(IdlePasswordService())
+
     try:
         yield container_obj
     finally:
