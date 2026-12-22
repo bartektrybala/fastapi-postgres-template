@@ -30,7 +30,6 @@ env/
 htmlcov/
 .tox/
 **/tests/
-**/tests_e2e/
 *.cover
 **/conftest.py
 **/test_*.py

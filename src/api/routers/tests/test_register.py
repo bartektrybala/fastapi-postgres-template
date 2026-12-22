@@ -18,7 +18,7 @@ class TestRegisterView:
         data = {"email": "test@email.com", "password": "SecurePassword123!"}
 
         # when
-        response = api_client.post(url="/register", json=data)
+        response = api_client.post(url="/api/register", json=data)
 
         # then
         assert response.status_code == 201
@@ -33,9 +33,9 @@ class TestRegisterView:
         data = {"email": "test@email.com", "password": "SecurePassword123!"}
 
         # when
-        response = api_client.post(url="/register", json=data)
+        response = api_client.post(url="/api/register", json=data)
         assert response.status_code == 201
-        response = api_client.post(url="/register", json=data)
+        response = api_client.post(url="/api/register", json=data)
 
         # then
         assert response.status_code == 400

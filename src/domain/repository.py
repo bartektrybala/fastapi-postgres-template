@@ -11,7 +11,7 @@ from src.domain.exceptions import (
     UserAlreadyExists,
     map_specific_exception_regex,
 )
-from src.infrastructure.password_service import PasswordService
+from src.domain.password_service import PasswordService
 from src.infrastructure.sqlalchemy.consts import (
     PSYCOPG_UNIQUE_CONSTRAINT_VIOLATED_ERROR_MESSAGE_REGEX,
 )
@@ -30,18 +30,17 @@ class UserRepository:
         ),
         to_message="User with this email already exists.",
     )
-    def create_user(self, email: str, password: str) -> aliases.UserPk:
-        user_id = aliases.UserPk(uuid.uuid4())
+    def create_user(self, email: str, password: str) -> models.User:
         password_hash = self.password_service.hash(password)
 
         user = models.User(
-            id=user_id,
+            id=aliases.UserPk(uuid.uuid4()),
             email=email,
             password_hash=password_hash,
         )
         self.session.add(user)
         self.session.flush()
-        return user_id
+        return user
 
     def get_users(self) -> list[models.User]:
         return list(

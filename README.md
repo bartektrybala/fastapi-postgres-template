@@ -19,7 +19,6 @@ It enforces good practices like Dependency Injection, clean architecture, and mo
 - **Ready-to-use Auth:** Simple, pre-built [`login.py`](src/api/routers/login.py) and [`register.py`](src/api/routers/register.py) endpoints out of the box, powered by [`JWTTokenService`](src/domain/auth/jwt_service.py).
 - **Database & Migrations:** PostgreSQL setup with Alembic migrations running seamlessly in containers.
 - **Dockerized:** Extremely small Dockerfile optimized for fast builds and deployments.
-- **Testing:** E2E testing setup (`test_endpoints`) and integration tests powered by `pytest`.
 
 ## 🛠️ Prerequisites
 

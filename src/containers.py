@@ -1,26 +1,25 @@
-import typing as t
-from collections.abc import Generator
-
 from dependency_injector import containers as c
 from dependency_injector import providers as p
-from fastapi import Depends
-from sqlalchemy.orm import Session
 
 from src.domain.auth.jwt_service import JWTTokenService
 from src.domain.auth.request_user_service import RequestUserService
-from src.infrastructure.password_service import PasswordService
-from src.infrastructure.sqlalchemy.connection import create_sa_engine
+from src.domain.password_service import PasswordService
+from src.domain.repository import UserRepository
+from src.infrastructure.db_session import get_db_session, init_db_engine
 from src.infrastructure.sqlalchemy.tables import map_tables
-from src.infrastructure.user_repository import UserRepository
+from src.sentry import init_sentry
+from src.settings import Settings
 
 
 class Container(c.DeclarativeContainer):
-    database_engine = p.Resource(create_sa_engine)
+    settings = p.ThreadSafeSingleton(Settings)
+    db_engine = p.ThreadSafeSingleton(init_db_engine, settings=settings)
     map_tables = p.Factory(map_tables)
-    session = p.ContextLocalResource(Session, engine=database_engine)
+    session = p.ContextLocalResource(get_db_session, db_engine=db_engine)
+    init_sentry = p.Callable(init_sentry, settings=settings)
 
     password_service = p.Singleton(PasswordService)
-    jwt_service = p.Singleton(JWTTokenService)
+    jwt_service = p.Singleton(JWTTokenService, settings=settings)
     user_repository = p.Factory(
         UserRepository, session=session, password_service=password_service
     )
@@ -33,24 +32,3 @@ class Container(c.DeclarativeContainer):
 
 
 container = Container()
-
-
-def get_container() -> Generator[Container]:
-    try:
-        yield container
-    finally:
-        container.reset_singletons()
-
-
-def get_atomic_container(
-    container: t.Annotated[Container, Depends(get_container)],
-) -> Generator[Container]:
-    try:
-        yield container
-        container.session().commit()
-    except Exception:
-        container.session().rollback()
-        raise
-    finally:
-        # NOTE: close session per request
-        container.session.shutdown()

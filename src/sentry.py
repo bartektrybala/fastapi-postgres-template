@@ -1,9 +1,9 @@
 import sentry_sdk
 
-from src.settings import settings
+from src.settings import Settings
 
 
-def init_sentry() -> None:
+def init_sentry(settings: Settings) -> None:
     if settings.sentry_dsn:
         sentry_sdk.init(
             dsn=settings.sentry_dsn,

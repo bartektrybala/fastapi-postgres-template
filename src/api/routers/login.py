@@ -1,11 +1,16 @@
 import typing as t
 
+from dependency_injector.wiring import Closing, Provide, inject
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
-from src.containers import Container, get_container
+from src.containers import Container
 from src.domain.auth.interface import AccesTokenData
+from src.domain.auth.jwt_service import JWTTokenService
 from src.domain.exceptions import MissingDbObject
+from src.domain.password_service import PasswordService
+from src.domain.repository import UserRepository
 
 router = APIRouter()
 
@@ -21,14 +26,21 @@ class OutputSchema(BaseModel):
 
 
 @router.post("/login")
+@inject
 async def login(
     credentials: InputSchema,
-    container: t.Annotated[Container, Depends(get_container)],
+    user_repository: t.Annotated[
+        UserRepository, Depends(Provide[Container.user_repository])
+    ],
+    password_service: t.Annotated[
+        PasswordService, Depends(Provide[Container.password_service])
+    ],
+    jwt_service: t.Annotated[JWTTokenService, Depends(Provide[Container.jwt_service])],
+    session: t.Annotated[Session, Depends(Closing[Provide[Container.session]])],
 ) -> OutputSchema:
-    password_service = container.password_service()
 
     try:
-        user = container.user_repository().get_by_email(email=credentials.email)
+        user = user_repository.get_by_email(email=credentials.email)
     except MissingDbObject:
         raise HTTPException(status_code=401, detail="Incorrect email or password")
 
@@ -39,7 +51,5 @@ async def login(
     if not is_valid:
         raise HTTPException(status_code=401, detail="Incorrect email or password")
 
-    jwt_token = container.jwt_service().create_access_token(
-        data=AccesTokenData(email=user.email)
-    )
+    jwt_token = jwt_service.create_access_token(data=AccesTokenData(email=user.email))
     return OutputSchema(access_token=jwt_token.access_token, token_type="bearer")

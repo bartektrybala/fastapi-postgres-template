@@ -4,7 +4,7 @@ from src.domain.auth.exceptions import CurrentUserInvalidCredentials, InvalidAut
 from src.domain.auth.jwt_service import JWTTokenService
 from src.domain.exceptions import MissingDbObject
 from src.domain.models import User
-from src.infrastructure.user_repository import UserRepository
+from src.domain.repository import UserRepository
 
 
 @attr.s

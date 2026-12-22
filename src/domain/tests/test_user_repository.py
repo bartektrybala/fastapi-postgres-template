@@ -18,13 +18,13 @@ class TestUserRepository:
         session = container.session()
 
         # when
-        created_user_id = repository.create_user(
+        created_user = repository.create_user(
             email="test@email.com", password="SecurePassword123!"
         )
 
         # then
         user = session.scalar(
-            select(models.User).where(column("id") == created_user_id)
+            select(models.User).where(column("id") == created_user.id)
         )
         assert user is not None
 

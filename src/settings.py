@@ -18,8 +18,13 @@ class Settings(BaseSettings):
     env: EnvType = ENV
     model_config = SettingsConfigDict(env_file=ENV_FILE_PATH, extra="ignore")
 
-    database_url: SecretStr
+    postgres_user: str
+    postgres_db: str
+    postgres_host: str
+    postgres_port: str
+
     jwt_secret_key: SecretStr
+    postgres_password: SecretStr
 
     allowed_origins: list[str]
     sentry_dsn: str | None = None
@@ -28,8 +33,9 @@ class Settings(BaseSettings):
     jwt_access_token_expires_in_seconds: int = 5 * DAY_IN_SECONDS
     jwt_hashing_alg: str = "HS256"
 
+    @property
+    def database_url(self) -> str:
+        return f"postgresql://{self.postgres_user}:{self.postgres_password.get_secret_value()}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
 
-settings = Settings()  # type: ignore[call-arg]
 
-
-__all__ = ["BASE_DIR", "ENV", "ENV_FILE_PATH", "Settings", "settings"]
+__all__ = ["BASE_DIR", "ENV", "ENV_FILE_PATH", "Settings"]

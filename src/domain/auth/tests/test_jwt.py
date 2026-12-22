@@ -9,7 +9,6 @@ from src.domain.auth.exceptions import InvalidAuthToken
 from src.domain.auth.interface import AccesTokenData, TokenPayload
 from src.domain.auth.interface import Token as JWTToken
 from src.domain.auth.tests.consts import INVALID_JWT_KEY
-from src.settings import settings
 
 
 class TestJWTTokenService:
@@ -38,6 +37,7 @@ class TestJWTTokenService:
 
     def test_expired_token(self, container: Container) -> None:
         # given
+        settings = container.settings()
         service = container.jwt_service()
         email = "test@email.com"
 
@@ -58,6 +58,7 @@ class TestJWTTokenService:
 
     def test_invalid_secret_key(self, container: Container) -> None:
         # given
+        settings = container.settings()
         service = container.jwt_service()
 
         payload = TokenPayload(
@@ -76,6 +77,7 @@ class TestJWTTokenService:
 
     def test_invalid_algorithm(self, container: Container) -> None:
         # given
+        settings = container.settings()
         service = container.jwt_service()
 
         payload = TokenPayload(
@@ -94,6 +96,7 @@ class TestJWTTokenService:
 
     def test_invalid_payload(self, container: Container) -> None:
         # given
+        settings = container.settings()
         service = container.jwt_service()
 
         invalid_payload = {"dummy": "dummy"}

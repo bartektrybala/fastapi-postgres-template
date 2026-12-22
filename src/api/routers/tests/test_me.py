@@ -8,7 +8,7 @@ class TestMeView:
     @pytest.mark.usefixtures("db")
     def test_success_get(self, user_client: TestClient, user: User) -> None:
         # when
-        response = user_client.get(url="/user/me")
+        response = user_client.get(url="/api/user/me")
 
         # then
         assert response.status_code == 200

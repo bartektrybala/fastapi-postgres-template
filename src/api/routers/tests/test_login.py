@@ -15,7 +15,7 @@ class TestLoginView:
 
         # when
         response = api_client.post(
-            url="/login",
+            url="/api/login",
             json={"email": user.email, "password": "password"},
         )
 
@@ -38,7 +38,7 @@ class TestLoginView:
 
         # when
         response = api_client.post(
-            url="/login",
+            url="/api/login",
             json={"email": user.email, "password": "invalid"},
         )
 
@@ -49,7 +49,7 @@ class TestLoginView:
     def test_invalid_password(self, api_client: TestClient) -> None:
         # when
         response = api_client.post(
-            url="/login",
+            url="/api/login",
             json={"email": "missing-user@email.com", "password": "password"},
         )
 
